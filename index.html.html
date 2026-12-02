@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora Componente de Qualidade</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f1f6f9;--card:#fff;--tx:#0f2a3d;--mut:#5b7183;--bd:#d9e4ea;--pri:#0b5c8f;--pri2:#0e8a5f;
+--otimo:#15803d;--otimo-bg:#dcfce7;--bom:#1d4ed8;--bom-bg:#dbeafe;--sufi:#b45309;--sufi-bg:#fef3c7;--reg:#b91c1c;--reg-bg:#fee2e2;--track:#e6eef3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1822;--card:#132532;--tx:#e6f0f6;--mut:#92a8b8;--bd:#24404f;--pri:#5bb5ec;--pri2:#4ad49c;
+--otimo:#4ade80;--otimo-bg:#12351f;--bom:#7aa7ff;--bom-bg:#16284f;--sufi:#fbbf24;--sufi-bg:#3d2d0a;--reg:#f87171;--reg-bg:#42161a;--track:#1c3342}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{background:linear-gradient(120deg,#0b5c8f,#0e8a5f);color:#fff;border-radius:16px;padding:20px;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:1.5rem} header p{margin:4px 0 0;opacity:.92;font-size:.92rem;max-width:640px}
+button{font:inherit;cursor:pointer}
+.reset{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:8px 14px}
+.grid{display:grid;gap:14px;margin-top:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.card h2{margin:0 0 10px;font-size:1rem}
+.lbl{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.big{font-size:3rem;font-weight:800;line-height:1.1;color:var(--pri)}
+.big small{font-size:1.1rem;color:var(--mut);font-weight:600}
+.badge{display:inline-block;padding:3px 11px;border-radius:999px;font-weight:700;font-size:.85rem}
+.b-otimo{background:var(--otimo-bg);color:var(--otimo)}.b-bom{background:var(--bom-bg);color:var(--bom)}
+.b-suficiente{background:var(--sufi-bg);color:var(--sufi)}.b-regular{background:var(--reg-bg);color:var(--reg)}
+.b-na,.b-none{background:var(--track);color:var(--mut)}
+.inputs{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.ind-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:10px}
+.ind-h b{font-size:.95rem}.peso{font-size:.75rem;background:var(--track);color:var(--mut);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.num{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.num input{width:110px;font:inherit;font-size:1.1rem;font-weight:700;padding:7px 10px;border:1.5px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);text-align:right}
+.num input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
+.num span.u{color:var(--mut);font-weight:700}
+.err{color:var(--reg);font-size:.8rem;min-height:1em}
+.faixa{font-size:.74rem;color:var(--mut);margin:2px 0 8px}
+.sub{font-size:.75rem;color:var(--mut);margin:6px 0 4px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{border:1.5px solid var(--bd);background:transparent;color:var(--tx);border-radius:9px;padding:6px 2px;font-size:.78rem;font-weight:600}
+.seg button:disabled,.num input:disabled{opacity:.45;cursor:not-allowed}
+.seg button.on.otimo{background:var(--otimo-bg);border-color:var(--otimo);color:var(--otimo)}
+.seg button.on.bom{background:var(--bom-bg);border-color:var(--bom);color:var(--bom)}
+.seg button.on.suficiente{background:var(--sufi-bg);border-color:var(--sufi);color:var(--sufi)}
+.seg button.on.regular{background:var(--reg-bg);border-color:var(--reg);color:var(--reg)}
+.na{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.82rem;color:var(--mut)}
+.na input{width:17px;height:17px;accent-color:var(--pri)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:700px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--bd)}
+th{color:var(--mut);font-size:.75rem;text-transform:uppercase}
+td.n,th.n{text-align:right}
+tfoot td{font-weight:700;border-bottom:0}
+.row{display:grid;grid-template-columns:minmax(120px,210px) 1fr 74px;gap:10px;align-items:center;margin:9px 0;font-size:.85rem}
+.track{background:var(--track);border-radius:8px;height:22px;overflow:hidden}
+.fill{height:100%;border-radius:8px;transition:width .35s}
+.f-otimo{background:var(--otimo)}.f-bom{background:var(--bom)}.f-suficiente{background:var(--sufi)}.f-regular{background:var(--reg)}
+.hatch{background:repeating-linear-gradient(45deg,var(--track),var(--track) 6px,var(--bd) 6px,var(--bd) 12px)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--mut);margin-top:6px}
+.warn{background:var(--sufi-bg);color:var(--sufi);border-radius:10px;padding:10px 12px;font-size:.85rem;margin-top:14px}
+.ref{font-size:.82rem;color:var(--mut)}
+.ref table{min-width:0;font-size:.82rem}
+.prog{height:8px;background:var(--track);border-radius:6px;margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;background:var(--pri2);transition:width .3s}
+@media(max-width:520px){.row{grid-template-columns:1fr 70px}.row .track{grid-column:1/3;order:3}.big{font-size:2.5rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Calculadora Componente de Qualidade</h1>
+    <p>Digite o resultado (%) de cada um dos 7 indicadores do mês, com até 2 casas decimais, ou escolha o conceito do Siaps. Cálculo conforme a Nota Técnica nº 8/2026-DEAPS/SAPS/MS.</p>
+  </div>
+  <button class="reset" id="reset">↺ Limpar / Resetar valores</button>
+</header>
+
+<section class="grid kpis" aria-live="polite">
+  <div class="card"><div class="lbl">Nota Final consolidada</div><div class="big" id="nota">—</div><div class="prog"><i id="prog"></i></div><div class="lbl" id="progt" style="margin-top:6px"></div></div>
+  <div class="card"><div class="lbl">Classificação final da equipe</div><div style="margin-top:10px"><span class="badge b-none" id="classe">Aguardando</span></div><div class="ref" id="faixa" style="margin-top:10px"></div></div>
+  <div class="card"><div class="lbl">Próxima faixa</div><div id="prox" style="margin-top:8px;font-weight:600">Preencha os 7 indicadores.</div></div>
+</section>
+<div id="aviso"></div>
+
+<h2 style="margin:20px 2px 0;font-size:1.05rem">Indicadores do mês</h2>
+<section class="grid inputs" id="inputs"></section>
+
+<section class="card" style="margin-top:14px">
+  <h2>Detalhamento por indicador</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Indicador</th><th class="n">Valor informado</th><th>Conceito</th><th class="n">Pontuação base</th><th class="n">Peso</th><th class="n">Pontuação ponderada</th><th class="n">Contribuição na nota (0–10)</th></tr></thead>
+    <tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+  </table></div>
+</section>
+
+<section class="card" style="margin-top:14px">
+  <h2>Pontuação alcançada × máxima possível</h2>
+  <div id="chart"></div>
+  <div class="leg"><span>Barra cheia = pontuação máxima do indicador (igual ao peso)</span><span>Faixa listrada = não se aplica</span></div>
+</section>
+
+<section class="card" style="margin-top:14px">
+  <h2>Componente II – Vínculo e Acompanhamento Territorial <span class="badge b-none" style="font-size:.7rem">independente</span></h2>
+  <p class="ref" style="margin-top:0">Pela Nota Técnica, os Componentes II e III têm <b>notas finais e classificações separadas</b> (Quadros 5 e 6), cada uma definindo seu próprio incentivo. Portanto, o Vínculo <b>não entra</b> na soma da Nota Final do Componente III acima. Se quiser, informe a nota final do Componente II (0 a 10) para ver só a classificação dele.</p>
+  <div class="num"><input id="c2in" inputmode="decimal" placeholder="0,00" aria-label="Nota final do Componente II"><span class="u">/ 10</span><span class="badge b-none" id="c2b">—</span></div>
+  <div class="err" id="c2e"></div>
+  <div class="ref">Quadro 5: Ótimo &gt; 8,5 · Bom ≥ 7 e ≤ 8,5 · Suficiente ≥ 5 e &lt; 7 · Regular &lt; 5. A nota do Componente II é a média quadrimestral das dimensões Cadastro e Acompanhamento, mais o bônus de Satisfação do Usuário (maior nota do quadrimestre); a fórmula de cada dimensão está na Portaria SAPS/MS nº 161/2024 e não consta na Nota Técnica, por isso não é recalculada aqui.</div>
+</section>
+
+<section class="card ref" style="margin-top:14px">
+  <h2>Regras utilizadas</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:0">
+    <div><b>Pontos por conceito (NT 4.3.2)</b><table><tr><td>Ótimo</td><td>1,00</td></tr><tr><td>Bom</td><td>0,75</td></tr><tr><td>Suficiente</td><td>0,50</td></tr><tr><td>Regular</td><td>0,25</td></tr></table></div>
+    <div><b>Classificação final (NT Quadro 6)</b><table><tr><td>Ótimo</td><td>&gt; 7,5</td></tr><tr><td>Bom</td><td>≥ 5 e ≤ 7,5</td></tr><tr><td>Suficiente</td><td>&gt; 2,5 e &lt; 5</td></tr><tr><td>Regular</td><td>≤ 2,5</td></tr></table></div>
+    <div><b>Faixas (%) do indicador (Notas Metodológicas)</b><table><tr><td></td><td>C1</td><td>C2–C7</td></tr><tr><td>Ótimo</td><td>&gt;50 e ≤70</td><td>&gt;75 e ≤100</td></tr><tr><td>Bom</td><td>&gt;30 e ≤50</td><td>&gt;50 e ≤75</td></tr><tr><td>Suficiente</td><td>&gt;10 e ≤30</td><td>&gt;25 e ≤50</td></tr><tr><td>Regular</td><td>≤10 ou &gt;70</td><td>≤25</td></tr></table></div>
+  </div>
+  <p>Nota Final = soma de (pontos do conceito × peso). Pesos: C2, C3 e C7 = 2; demais = 1 (total 10). As faixas em % vêm das Notas Metodológicas de cada indicador (gov.br/saude, ficha item 30), não da Nota Técnica nº 8. Observação: no exemplo do Quadro 1 da NT, C3 = 75% aparece como "Ótimo", mas a ficha do C3 define Ótimo como acima de 75%; a calculadora segue a ficha (75% = Bom). Confira sempre o resultado oficial no Siaps.</p>
+</section>
+</div>
+
+<script>
+const R=['otimo','bom','suficiente','regular'];
+const PTS={otimo:1,bom:.75,suficiente:.5,regular:.25};
+const NOME={otimo:'Ótimo',bom:'Bom',suficiente:'Suficiente',regular:'Regular'};
+const FX='Ótimo >75 e ≤100 · Bom >50 e ≤75 · Suficiente >25 e ≤50 · Regular ≤25';
+const IND=[
+ {id:'C1',nome:'C1. Mais Acesso à Atenção Primária à Saúde',peso:1,fx:'Ótimo >50 e ≤70 · Bom >30 e ≤50 · Suficiente >10 e ≤30 · Regular ≤10 ou >70'},
+ {id:'C2',nome:'C2. Cuidado no Desenvolvimento Infantil',peso:2,fx:FX},
+ {id:'C3',nome:'C3. Cuidado na Gestação e Puerpério',peso:2,fx:FX},
+ {id:'C4',nome:'C4. Cuidado da Pessoa com Diabetes',peso:1,fx:FX},
+ {id:'C5',nome:'C5. Cuidado da Pessoa com Hipertensão',peso:1,fx:FX},
+ {id:'C6',nome:'C6. Cuidado da Pessoa Idosa',peso:1,fx:FX},
+ {id:'C7',nome:'C7. Cuidado da Mulher na Prevenção do Câncer',peso:2,fx:FX}];
+const fmt=n=>n.toFixed(2).replace('.',',');
+const cls=(id,v)=>id==='C1'?(v<=10||v>70?'regular':v<=30?'suficiente':v<=50?'bom':'otimo'):(v<=25?'regular':v<=50?'suficiente':v<=75?'bom':'otimo');
+const classe=n=>n>7.5?'otimo':n>=5?'bom':n>2.5?'suficiente':'regular';
+let S={};
+const st=id=>S[id]||(S[id]={t:'',c:null,na:false});
+function bad(s){if(s.t==='')return false;const v=parseFloat(s.t);return isNaN(v)||v<0||v>100}
+function eff(i){const s=st(i.id);if(s.na)return 'na';if(s.t!==''){return bad(s)?null:cls(i.id,Math.round(parseFloat(s.t)*100)/100)}return s.c}
+function build(){
+  document.getElementById('inputs').innerHTML=IND.map(i=>`
+  <div class="card"><div class="ind-h"><b>${i.nome}</b><span class="peso">Peso ${i.peso}</span></div>
+  <div class="num"><input id="in-${i.id}" inputmode="decimal" placeholder="0,00" aria-label="Resultado de ${i.id} em %"><span class="u">%</span><span class="badge b-none" id="cb-${i.id}">—</span></div>
+  <div class="err" id="er-${i.id}"></div><div class="faixa">${i.fx}</div>
+  <div class="sub">ou selecione o conceito:</div>
+  <div class="seg" id="seg-${i.id}">${R.map(k=>`<button class="${k}" data-id="${i.id}" data-v="${k}">${NOME[k]}</button>`).join('')}</div>
+  <label class="na"><input type="checkbox" data-na="${i.id}"> Sem elegibilidade / Não se aplica (sem denominador no mês)</label></div>`).join('');
+  IND.forEach(i=>{const el=document.getElementById('in-'+i.id);
+    el.oninput=()=>{const s=st(i.id);let r=el.value.replace(',','.');
+      if(!/^\d{0,3}(\.\d{0,2})?$/.test(r))r=s.t;
+      s.t=r;el.value=r.replace('.',',');if(r!=='')s.c=null;render()}});
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const s=st(b.dataset.id);
+    s.c=s.c===b.dataset.v?null:b.dataset.v;s.t='';document.getElementById('in-'+b.dataset.id).value='';render()});
+  document.querySelectorAll('[data-na]').forEach(c=>c.onchange=()=>{st(c.dataset.na).na=c.checked;render()});
+  const c2=document.getElementById('c2in');
+  c2.oninput=()=>{let r=c2.value.replace(',','.');if(!/^\d{0,2}(\.\d{0,2})?$/.test(r))r=c2.dataset.p||'';c2.dataset.p=r;c2.value=r.replace('.',',');render2()};
+}
+function render2(){
+  const r=document.getElementById('c2in').dataset.p||'',b=document.getElementById('c2b'),e=document.getElementById('c2e');
+  const v=parseFloat(r);e.textContent='';
+  if(r===''||isNaN(v)){b.className='badge b-none';b.textContent='—';return}
+  if(v>10){e.textContent='A nota vai de 0 a 10.';b.className='badge b-none';b.textContent='—';return}
+  const k=v>8.5?'otimo':v>=7?'bom':v>=5?'suficiente':'regular';b.className='badge b-'+k;b.textContent=NOME[k];
+}
+function render(){
+  const E={};IND.forEach(i=>{E[i.id]=eff(i)});
+  IND.forEach(i=>{const s=st(i.id),inp=document.getElementById('in-'+i.id);
+    inp.disabled=s.na;
+    document.querySelectorAll(`#seg-${i.id} button`).forEach(b=>{b.classList.toggle('on',E[i.id]===b.dataset.v&&s.t==='' || (s.t!==''&&E[i.id]===b.dataset.v));b.disabled=s.na});
+    document.querySelector(`[data-na="${i.id}"]`).checked=s.na;
+    const cb=document.getElementById('cb-'+i.id),v=E[i.id];
+    cb.className='badge b-'+(v||'none');cb.textContent=v==='na'?'Não se aplica':v?NOME[v]:'—';
+    document.getElementById('er-'+i.id).textContent=bad(s)?'Informe um valor entre 0 e 100.':'';
+  });
+  const filled=IND.filter(i=>E[i.id]).length;
+  const valid=IND.filter(i=>E[i.id]&&E[i.id]!=='na');
+  const wValid=valid.reduce((a,i)=>a+i.peso,0);
+  const soma=valid.reduce((a,i)=>a+PTS[E[i.id]]*i.peso,0);
+  const done=filled===7&&wValid>0;
+  const nota=done?soma*10/wValid:null;
+  const hasNA=IND.some(i=>E[i.id]==='na');
+  document.getElementById('nota').innerHTML=done?`${fmt(nota)}<small> / 10</small>`:'—';
+  document.getElementById('prog').style.width=(filled/7*100)+'%';
+  document.getElementById('progt').textContent=filled+' de 7 indicadores preenchidos';
+  const cl=document.getElementById('classe'),fx=document.getElementById('faixa'),px=document.getElementById('prox');
+  if(done){const k=classe(nota);cl.className='badge b-'+k;cl.textContent=NOME[k];
+    fx.textContent={otimo:'Faixa: > 7,5',bom:'Faixa: ≥ 5,0 e ≤ 7,5',suficiente:'Faixa: > 2,5 e < 5,0',regular:'Faixa: ≤ 2,5'}[k];
+    px.textContent=k==='otimo'?'Faixa máxima atingida 🎉':k==='bom'?`Faltam mais de ${fmt(7.5-nota)} pts para atingir Ótimo (acima de 7,50).`:k==='suficiente'?`Faltam ${fmt(5-nota)} pts para atingir Bom (a partir de 5,00).`:`Faltam mais de ${fmt(2.5-nota)} pts para atingir Suficiente (acima de 2,50).`;
+  }else{cl.className='badge b-none';cl.textContent='Aguardando';fx.textContent='';px.textContent='Preencha os 7 indicadores (ou marque Não se aplica).'}
+  document.getElementById('aviso').innerHTML=hasNA?`<div class="warn">⚠️ Há indicador(es) “Não se aplica”. A Nota Técnica não detalha esse caso para um único mês (no quadrimestre, a média usa só os meses válidos), então a nota foi calculada sobre os pesos restantes (${wValid}) e ajustada proporcionalmente para a escala de 10. Confirme no Siaps.</div>`:'';
+  const sc=done?10/wValid:1;
+  document.getElementById('tb').innerHTML=IND.map(i=>{const v=E[i.id],s=st(i.id);
+    const val=s.t!==''&&!bad(s)?fmt(parseFloat(s.t))+'%':'—';
+    if(!v)return `<tr><td>${i.nome}</td><td class="n">${val}</td><td><span class="badge b-none">—</span></td><td class="n">—</td><td class="n">${i.peso}</td><td class="n">—</td><td class="n">—</td></tr>`;
+    if(v==='na')return `<tr><td>${i.nome}</td><td class="n">—</td><td><span class="badge b-na">Não se aplica</span></td><td class="n">—</td><td class="n">${i.peso}</td><td class="n">—</td><td class="n">—</td></tr>`;
+    const p=PTS[v]*i.peso;
+    return `<tr><td>${i.nome}</td><td class="n">${val}</td><td><span class="badge b-${v}">${NOME[v]}</span></td><td class="n">${fmt(PTS[v])}</td><td class="n">${i.peso}</td><td class="n">${fmt(p)}</td><td class="n">${fmt(p*sc)} de ${fmt(i.peso*sc)}</td></tr>`}).join('');
+  document.getElementById('tf').innerHTML=`<tr><td colspan="4">Total</td><td class="n">${wValid||'—'}${hasNA?' (válidos)':''}</td><td class="n">${filled?fmt(soma):'—'}</td><td class="n">${done?'Nota Final '+fmt(nota):'—'}</td></tr>`;
+  document.getElementById('chart').innerHTML=IND.map(i=>{const v=E[i.id],nm=i.nome.split('. ')[1];
+    if(v==='na')return `<div class="row"><span>${i.id} · ${nm}</span><div class="track hatch"></div><b>n/a</b></div>`;
+    const p=v?PTS[v]*i.peso:0;
+    return `<div class="row"><span>${i.id} · ${nm}</span><div class="track"><div class="fill ${v?'f-'+v:''}" style="width:${p/i.peso*100}%"></div></div><b style="text-align:right">${v?fmt(p):'0,00'} / ${fmt(i.peso)}</b></div>`}).join('');
+}
+document.getElementById('reset').onclick=()=>{S={};document.querySelectorAll('.num input').forEach(e=>{e.value='';e.dataset.p=''});render();render2()};
+build();render();render2();
+</script>
+</body>
+</html>
